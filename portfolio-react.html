@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayush Saxena - Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #0a0a0a;
+            --white: #fafafa;
+            --gray-100: #f5f5f5;
+            --gray-200: #e8e8e8;
+            --gray-300: #d0d0d0;
+            --gray-400: #a0a0a0;
+            --gray-500: #707070;
+            --gray-600: #505050;
+            --gray-700: #303030;
+            --gray-800: #1a1a1a;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--black);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        #root {
+            position: relative;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--black);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.2s ease, border-width 0.2s ease;
+        }
+
+        .cursor.active {
+            transform: scale(1.5);
+            border-width: 2px;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: transparent;
+            transition: background 0.3s ease;
+        }
+
+        .nav.scrolled {
+            background: rgba(250, 250, 250, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-menu li {
+            position: relative;
+        }
+
+        .nav-menu a {
+            color: var(--black);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--black);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            width: 100%;
+        }
+
+        /* Page Container */
+        .page {
+            min-height: 100vh;
+            padding: 8rem 4rem 4rem;
+        }
+
+        /* Home Page */
+        .home-hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 4rem;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .hero-label {
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3.5rem, 10vw, 9rem);
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: -3px;
+            margin-bottom: 3rem;
+        }
+
+        .hero-title span {
+            display: block;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.125rem, 2vw, 1.5rem);
+            color: var(--gray-600);
+            max-width: 600px;
+            line-height: 1.8;
+            font-weight: 300;
+            margin-bottom: 4rem;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            max-width: 900px;
+            padding: 3rem 0;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero-scroll {
+            position: absolute;
+            bottom: 4rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            color: var(--gray-500);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: var(--gray-300);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scroll-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: var(--black);
+            animation: scrollLineAnim 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollLineAnim {
+            0%, 100% { transform: translateY(-100%); }
+            50% { transform: translateY(100%); }
+        }
+
+        /* About Page */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 6rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .about-image {
+            position: relative;
+            aspect-ratio: 3/4;
+            background: var(--gray-200);
+            overflow: hidden;
+        }
+
+        .about-image::before {
+            content: 'AS';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 12rem;
+            font-weight: 900;
+            color: var(--gray-300);
+            z-index: 1;
+            letter-spacing: -10px;
+        }
+
+        .about-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 2rem;
+        }
+
+        .about-text {
+            font-size: 1.125rem;
+            line-height: 2;
+            color: var(--gray-600);
+            font-weight: 300;
+            margin-bottom: 3rem;
+        }
+
+        .about-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .about-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            padding: 3rem 0;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: var(--black);
+        }
+
+        .detail-value a {
+            color: var(--black);
+            text-decoration: none;
+            border-bottom: 1px solid var(--gray-300);
+            transition: border-color 0.3s ease;
+        }
+
+        .detail-value a:hover {
+            border-color: var(--black);
+        }
+
+        /* Experience Page */
+        .experience-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -3px;
+            margin-bottom: 4rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--gray-200);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 6rem;
+            padding-bottom: 6rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -3rem;
+            top: 0;
+            width: 13px;
+            height: 13px;
+            background: var(--black);
+            border: 3px solid var(--white);
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px var(--gray-200);
+        }
+
+        .timeline-date {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .timeline-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-company {
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            margin-bottom: 2rem;
+        }
+
+        .timeline-description {
+            font-size: 1.125rem;
+            line-height: 1.9;
+            color: var(--gray-600);
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        .achievements-list {
+            list-style: none;
+            margin-bottom: 3rem;
+        }
+
+        .achievements-list li {
+            padding: 1rem 0;
+            padding-left: 2rem;
+            position: relative;
+            border-left: 1px solid var(--gray-200);
+            margin-bottom: 0.5rem;
+            color: var(--gray-600);
+            line-height: 1.8;
+        }
+
+        .achievements-list li::before {
+            content: '—';
+            position: absolute;
+            left: 0.5rem;
+            color: var(--black);
+        }
+
+        .project-section {
+            background: var(--gray-100);
+            padding: 3rem;
+            margin-top: 3rem;
+        }
+
+        .project-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tech-tag {
+            padding: 0.5rem 1rem;
+            background: var(--white);
+            border: 1px solid var(--gray-300);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        /* Skills Page */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 4rem auto 0;
+        }
+
+        .skill-category {
+            border-top: 2px solid var(--black);
+            padding-top: 2rem;
+        }
+
+        .skill-category h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+        }
+
+        .skill-list {
+            list-style: none;
+        }
+
+        .skill-list li {
+            padding: 0.75rem 0;
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-200);
+            font-size: 0.95rem;
+            transition: color 0.3s ease, padding-left 0.3s ease;
+        }
+
+        .skill-list li:hover {
+            color: var(--black);
+            padding-left: 1rem;
+        }
+
+        .expertise-section {
+            max-width: 1400px;
+            margin: 6rem auto 0;
+            padding: 4rem 0;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .expertise-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 3rem;
+        }
+
+        .expertise-card {
+            background: var(--gray-100);
+            padding: 3rem;
+        }
+
+        .expertise-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+        }
+
+        .expertise-list {
+            list-style: none;
+        }
+
+        .expertise-list li {
+            padding: 0.875rem 0;
+            color: var(--gray-600);
+            line-height: 1.7;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        /* Contact Page */
+        .contact-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -3px;
+            margin-bottom: 3rem;
+        }
+
+        .contact-subtitle {
+            font-size: 1.5rem;
+            color: var(--gray-600);
+            font-weight: 300;
+            margin-bottom: 5rem;
+            line-height: 1.8;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 5rem;
+            text-align: left;
+        }
+
+        .contact-item {
+            border-top: 2px solid var(--black);
+            padding-top: 1.5rem;
+        }
+
+        .contact-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gray-500);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .contact-value {
+            font-size: 1.125rem;
+            color: var(--black);
+        }
+
+        .contact-value a {
+            color: var(--black);
+            text-decoration: none;
+            border-bottom: 1px solid var(--gray-300);
+            transition: border-color 0.3s ease;
+        }
+
+        .contact-value a:hover {
+            border-color: var(--black);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1.5rem 4rem;
+            background: var(--black);
+            color: var(--white);
+            text-decoration: none;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 4rem 4rem 3rem;
+            border-top: 1px solid var(--gray-200);
+            margin-top: 6rem;
+        }
+
+        .footer-text {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            letter-spacing: 1px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .nav {
+                padding: 2rem;
+            }
+
+            .page {
+                padding: 6rem 2rem 4rem;
+            }
+
+            .home-hero {
+                padding: 0 2rem;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .expertise-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .nav-menu {
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .hero-stats {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .about-details {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--white);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Custom Cursor Component
+        const CustomCursor = () => {
+            const cursorRef = useRef(null);
+
+            useEffect(() => {
+                const cursor = cursorRef.current;
+                let mouseX = 0;
+                let mouseY = 0;
+                let cursorX = 0;
+                let cursorY = 0;
+
+                const moveCursor = (e) => {
+                    mouseX = e.clientX;
+                    mouseY = e.clientY;
+                };
+
+                const animateCursor = () => {
+                    cursorX += (mouseX - cursorX) * 0.1;
+                    cursorY += (mouseY - cursorY) * 0.1;
+                    
+                    if (cursor) {
+                        cursor.style.left = cursorX + 'px';
+                        cursor.style.top = cursorY + 'px';
+                    }
+                    
+                    requestAnimationFrame(animateCursor);
+                };
+
+                const handleMouseEnter = () => cursor?.classList.add('active');
+                const handleMouseLeave = () => cursor?.classList.remove('active');
+
+                document.addEventListener('mousemove', moveCursor);
+                animateCursor();
+
+                const interactiveElements = document.querySelectorAll('a, button, .nav-menu li');
+                interactiveElements.forEach(el => {
+                    el.addEventListener('mouseenter', handleMouseEnter);
+                    el.addEventListener('mouseleave', handleMouseLeave);
+                });
+
+                return () => {
+                    document.removeEventListener('mousemove', moveCursor);
+                    interactiveElements.forEach(el => {
+                        el.removeEventListener('mouseenter', handleMouseEnter);
+                        el.removeEventListener('mouseleave', handleMouseLeave);
+                    });
+                };
+            }, []);
+
+            return <div className="cursor" ref={cursorRef}></div>;
+        };
+
+        // Navigation Component
+        const Navigation = ({ currentPage, setCurrentPage }) => {
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    setScrolled(window.scrollY > 50);
+                };
+
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const menuItems = [
+                { name: 'Home', page: 'home' },
+                { name: 'About', page: 'about' },
+                { name: 'Experience', page: 'experience' },
+                { name: 'Skills', page: 'skills' },
+                { name: 'Contact', page: 'contact' }
+            ];
+
+            return (
+                <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
+                    <div className="nav-logo">AS</div>
+                    <ul className="nav-menu">
+                        {menuItems.map(item => (
+                            <li key={item.page}>
+                                <a 
+                                    href="#"
+                                    className={currentPage === item.page ? 'active' : ''}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        setCurrentPage(item.page);
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                >
+                                    {item.name}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            );
+        };
+
+        // Home Page
+        const HomePage = ({ setCurrentPage }) => {
+            const heroRef = useRef(null);
+            const titleRef = useRef(null);
+            const statsRef = useRef(null);
+
+            useEffect(() => {
+                gsap.registerPlugin(ScrollTrigger);
+
+                // Hero title animation
+                const titleChars = titleRef.current.querySelectorAll('span');
+                gsap.from(titleChars, {
+                    y: 100,
+                    opacity: 0,
+                    duration: 1,
+                    stagger: 0.1,
+                    ease: 'power4.out',
+                    delay: 0.5
+                });
+
+                // Stats animation
+                const statItems = statsRef.current.querySelectorAll('.stat-item');
+                gsap.from(statItems, {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: 'power3.out',
+                    delay: 1.2
+                });
+
+                // Subtitle animation
+                gsap.from('.hero-subtitle', {
+                    y: 30,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    delay: 1
+                });
+
+                // Label animation
+                gsap.from('.hero-label', {
+                    y: -20,
+                    opacity: 0,
+                    duration: 0.6,
+                    ease: 'power3.out',
+                    delay: 0.3
+                });
+
+            }, []);
+
+            return (
+                <div className="home-hero" ref={heroRef}>
+                    <div className="hero-content">
+                        <div className="hero-label">Application Support Engineer</div>
+                        <h1 className="hero-title" ref={titleRef}>
+                            <span>AYUSH</span>
+                            <span>SAXENA</span>
+                        </h1>
+                        <p className="hero-subtitle">
+                            Specializing in ETL, system automation, and infrastructure optimization 
+                            with over 1.7 years of experience driving operational excellence.
+                        </p>
+                        <div className="hero-stats" ref={statsRef}>
+                            <div className="stat-item">
+                                <div className="stat-number">1.7+</div>
+                                <div className="stat-label">Years Experience</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">60%</div>
+                                <div className="stat-label">Automation Rate</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">40%</div>
+                                <div className="stat-label">Response Time ↓</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">25%</div>
+                                <div className="stat-label">Downtime ↓</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="hero-scroll">
+                        <span>Scroll</span>
+                        <div className="scroll-line"></div>
+                    </div>
+                </div>
+            );
+        };
+
+        // About Page
+        const AboutPage = () => {
+            const contentRef = useRef(null);
+
+            useEffect(() => {
+                gsap.from('.about-image', {
+                    x: -100,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power3.out',
+                    delay: 0.3
+                });
+
+                gsap.from('.about-content > *', {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: 'power3.out',
+                    delay: 0.5
+                });
+
+                gsap.from('.detail-item', {
+                    y: 30,
+                    opacity: 0,
+                    duration: 0.6,
+                    stagger: 0.1,
+                    ease: 'power3.out',
+                    delay: 1
+                });
+            }, []);
+
+            return (
+                <div className="page">
+                    <div className="about-grid" ref={contentRef}>
+                        <div className="about-image"></div>
+                        <div className="about-content">
+                            <h2>Driving Excellence Through Technology</h2>
+                            <div className="about-text">
+                                <p>
+                                    With over 1.7 years of hands-on experience as an Application Support Engineer, 
+                                    I specialize in ETL processes, system automation, and infrastructure optimization. 
+                                    My expertise spans across Unix/Linux environments, Oracle databases, and modern 
+                                    cloud technologies.
+                                </p>
+                                <p>
+                                    I'm passionate about transforming manual processes into automated solutions, 
+                                    reducing downtime, and enhancing system reliability. My work at Oranix Technologies 
+                                    has resulted in significant improvements in operational efficiency and team productivity.
+                                </p>
+                                <p>
+                                    Currently based in Noida, I'm committed to continuous learning and staying at the 
+                                    forefront of technology innovations in system administration and DevOps practices.
+                                </p>
+                            </div>
+                            <div className="about-details">
+                                <div className="detail-item">
+                                    <div className="detail-label">Email</div>
+                                    <div className="detail-value">
+                                        <a href="mailto:aayushsaxenaaayush@gmail.com">
+                                            aayushsaxenaaayush@gmail.com
+                                        </a>
+                                    </div>
+                                </div>
+                                <div className="detail-item">
+                                    <div className="detail-label">Phone</div>
+                                    <div className="detail-value">
+                                        <a href="tel:+917017853899">+91 7017853899</a>
+                                    </div>
+                                </div>
+                                <div className="detail-item">
+                                    <div className="detail-label">Location</div>
+                                    <div className="detail-value">Noida, India</div>
+                                </div>
+                                <div className="detail-item">
+                                    <div className="detail-label">Education</div>
+                                    <div className="detail-value">BCA (2024)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Experience Page
+        const ExperiencePage = () => {
+            useEffect(() => {
+                gsap.from('.page-title', {
+                    y: 100,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power4.out',
+                    delay: 0.3
+                });
+
+                gsap.from('.timeline-item', {
+                    x: -50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.3,
+                    ease: 'power3.out',
+                    delay: 0.8
+                });
+            }, []);
+
+            return (
+                <div className="page">
+                    <div className="experience-container">
+                        <h1 className="page-title">Experience</h1>
+                        <div className="timeline">
+                            <div className="timeline-item">
+                                <div className="timeline-marker"></div>
+                                <div className="timeline-date">May 2024 - Present</div>
+                                <h3 className="timeline-title">Application Support Engineer</h3>
+                                <div className="timeline-company">Oranix Technologies Pvt. Ltd.</div>
+                                <div className="timeline-description">
+                                    Leading critical infrastructure support and automation initiatives, 
+                                    driving significant improvements in operational efficiency and system reliability.
+                                </div>
+                                <ul className="achievements-list">
+                                    <li>
+                                        Automated 60% of manual monitoring tasks using Shell scripts, 
+                                        resulting in a 40% reduction in incident response time
+                                    </li>
+                                    <li>
+                                        Reduced application downtime by 25% through implementation of 
+                                        self-driven monitoring system and regular health checks
+                                    </li>
+                                    <li>
+                                        Trained team of 5 junior support engineers on advanced troubleshooting 
+                                        techniques, enhancing team productivity by 30%
+                                    </li>
+                                    <li>
+                                        Led initiatives to enhance customer data analysis, improving efficiency 
+                                        and reducing response times by 30%
+                                    </li>
+                                </ul>
+
+                                <div className="project-section">
+                                    <h4 className="project-title">PROJECT: OPTIMA</h4>
+                                    <div className="tech-stack">
+                                        <span className="tech-tag">Linux</span>
+                                        <span className="tech-tag">Oracle</span>
+                                        <span className="tech-tag">SQL / PL/SQL</span>
+                                        <span className="tech-tag">Shell Scripting</span>
+                                        <span className="tech-tag">Apache Tomcat</span>
+                                        <span className="tech-tag">Intel x64</span>
+                                    </div>
+                                    <p style={{ color: 'var(--gray-600)', marginBottom: '1.5rem' }}>
+                                        Team Size: 17 Members
+                                    </p>
+                                    <ul className="achievements-list">
+                                        <li>24/7 production support for Linux servers with continuous monitoring</li>
+                                        <li>Infrastructure outage management with client impact analysis</li>
+                                        <li>Crontab job management and ETL data transformation using SQL*Loader</li>
+                                        <li>L2 support with focus on minimizing L3/R&D escalations</li>
+                                        <li>SLA compliance and comprehensive technical documentation</li>
+                                        <li>ETL job supervision, scheduling, and error resolution</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Skills Page
+        const SkillsPage = () => {
+            useEffect(() => {
+                gsap.from('.page-title', {
+                    y: 100,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power4.out',
+                    delay: 0.3
+                });
+
+                gsap.from('.skill-category', {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: 'power3.out',
+                    delay: 0.8
+                });
+
+                gsap.from('.expertise-card', {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: '.expertise-section',
+                        start: 'top 80%'
+                    }
+                });
+            }, []);
+
+            return (
+                <div className="page">
+                    <div className="experience-container">
+                        <h1 className="page-title">Technical Skills</h1>
+                        
+                        <div className="skills-grid">
+                            <div className="skill-category">
+                                <h3>Programming & Scripting</h3>
+                                <ul className="skill-list">
+                                    <li>Bash Shell Scripting</li>
+                                    <li>SQL & PL/SQL</li>
+                                    <li>PowerShell</li>
+                                    <li>Python</li>
+                                </ul>
+                            </div>
+
+                            <div className="skill-category">
+                                <h3>Databases & Tools</h3>
+                                <ul className="skill-list">
+                                    <li>Oracle 19C</li>
+                                    <li>SQL Developer</li>
+                                    <li>SQL*Plus</li>
+                                    <li>DBEAVER</li>
+                                    <li>SQL*Loader</li>
+                                    <li>Oracle Data Pump</li>
+                                </ul>
+                            </div>
+
+                            <div className="skill-category">
+                                <h3>Infrastructure & DevOps</h3>
+                                <ul className="skill-list">
+                                    <li>Linux / UNIX</li>
+                                    <li>Windows Server</li>
+                                    <li>VMware</li>
+                                    <li>Apache HTTP / Tomcat</li>
+                                    <li>IIS Server</li>
+                                    <li>AWS Cloud</li>
+                                    <li>Git Version Control</li>
+                                </ul>
+                            </div>
+
+                            <div className="skill-category">
+                                <h3>Monitoring & ITSM</h3>
+                                <ul className="skill-list">
+                                    <li>Grafana</li>
+                                    <li>Nagios</li>
+                                    <li>Splunk</li>
+                                    <li>ServiceNow (SNOW)</li>
+                                    <li>JIRA</li>
+                                    <li>ITIL Framework</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div className="expertise-section">
+                            <h2 className="page-title" style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)', marginBottom: '0' }}>
+                                Deep Expertise
+                            </h2>
+                            <div className="expertise-grid">
+                                <div className="expertise-card">
+                                    <h3>Linux Mastery</h3>
+                                    <ul className="expertise-list">
+                                        <li>SSH, SCP, RSYNC, SFTP, FTP, TELNET protocols</li>
+                                        <li>UNIX/Oracle architecture understanding</li>
+                                        <li>Redirection, Filters, Environment variables</li>
+                                        <li>Advanced job scheduling (at, batch, crontab)</li>
+                                        <li>grep, awk, SED, find, PS command expertise</li>
+                                        <li>Compression tools (compress, GZIP, zip, tar)</li>
+                                    </ul>
+                                </div>
+
+                                <div className="expertise-card">
+                                    <h3>Oracle SQL Proficiency</h3>
+                                    <ul className="expertise-list">
+                                        <li>DDL, DML, DQL, DCL, TCL statements</li>
+                                        <li>Advanced Constraints management</li>
+                                        <li>Query optimization and indexing</li>
+                                        <li>Complex Joins and Subqueries</li>
+                                        <li>SQL Functions (Windows, Ranking, Aggregate)</li>
+                                        <li>Data Dictionary and Views</li>
+                                        <li>External tables, SQL*Loader, Data Pump</li>
+                                        <li>PL/SQL (Cursors, Triggers, Procedures, Packages)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Contact Page
+        const ContactPage = () => {
+            useEffect(() => {
+                gsap.from('.contact-title', {
+                    y: 100,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power4.out',
+                    delay: 0.3
+                });
+
+                gsap.from('.contact-subtitle', {
+                    y: 30,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    delay: 0.6
+                });
+
+                gsap.from('.contact-item', {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.15,
+                    ease: 'power3.out',
+                    delay: 0.9
+                });
+
+                gsap.from('.cta-button', {
+                    y: 30,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    delay: 1.4
+                });
+            }, []);
+
+            return (
+                <div className="page">
+                    <div className="contact-container">
+                        <h1 className="contact-title">Let's Connect</h1>
+                        <p className="contact-subtitle">
+                            Open to new opportunities and collaborations. 
+                            Feel free to reach out for projects, consulting, or just a conversation.
+                        </p>
+
+                        <div className="contact-grid">
+                            <div className="contact-item">
+                                <div className="contact-label">Email</div>
+                                <div className="contact-value">
+                                    <a href="mailto:aayushsaxenaaayush@gmail.com">
+                                        aayushsaxenaaayush@gmail.com
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div className="contact-item">
+                                <div className="contact-label">Phone</div>
+                                <div className="contact-value">
+                                    <a href="tel:+917017853899">+91 7017853899</a>
+                                </div>
+                            </div>
+
+                            <div className="contact-item">
+                                <div className="contact-label">Location</div>
+                                <div className="contact-value">Noida, India</div>
+                            </div>
+                        </div>
+
+                        <a href="mailto:aayushsaxenaaayush@gmail.com" className="cta-button">
+                            Send a Message
+                        </a>
+                    </div>
+
+                    <div className="footer">
+                        <p className="footer-text">
+                            © 2026 Ayush Saxena. Application Support Engineer.
+                        </p>
+                    </div>
+                </div>
+            );
+        };
+
+        // Loading Screen
+        const LoadingScreen = ({ onComplete }) => {
+            const loaderRef = useRef(null);
+
+            useEffect(() => {
+                const tl = gsap.timeline({
+                    onComplete: () => {
+                        gsap.to(loaderRef.current, {
+                            y: '-100%',
+                            duration: 1,
+                            ease: 'power4.inOut',
+                            onComplete
+                        });
+                    }
+                });
+
+                tl.from('.loader-text', {
+                    y: 100,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power4.out'
+                })
+                .to('.loader-text', {
+                    y: -100,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power4.in',
+                    delay: 0.5
+                });
+            }, [onComplete]);
+
+            return (
+                <div className="loader" ref={loaderRef}>
+                    <div className="loader-text">AS</div>
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [loading, setLoading] = useState(true);
+
+            const renderPage = () => {
+                switch(currentPage) {
+                    case 'home':
+                        return <HomePage setCurrentPage={setCurrentPage} />;
+                    case 'about':
+                        return <AboutPage />;
+                    case 'experience':
+                        return <ExperiencePage />;
+                    case 'skills':
+                        return <SkillsPage />;
+                    case 'contact':
+                        return <ContactPage />;
+                    default:
+                        return <HomePage setCurrentPage={setCurrentPage} />;
+                }
+            };
+
+            if (loading) {
+                return <LoadingScreen onComplete={() => setLoading(false)} />;
+            }
+
+            return (
+                <>
+                    <CustomCursor />
+                    <Navigation currentPage={currentPage} setCurrentPage={setCurrentPage} />
+                    {renderPage()}
+                </>
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
